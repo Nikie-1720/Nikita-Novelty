@@ -1,5 +1,6 @@
 import "server-only";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { prisma } from "@/lib/db";
 import { NotFoundError } from "@/lib/errors";
@@ -7,7 +8,9 @@ import { formatInrFromPaise } from "@/lib/money";
 import { formatIstDateTime } from "@/lib/timezone";
 import { renderOrderBillPdfBuffer, type PdfBillData } from "./bill-pdf";
 
-const BILLS_STORAGE_DIR = path.join(process.cwd(), "storage", "bills");
+const BILLS_STORAGE_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "nikita-novelty", "storage", "bills")
+  : path.join(process.cwd(), "storage", "bills");
 const SAFE_ORDER_NUM_REGEX = /^[A-Z0-9-]+$/i;
 
 function getSafeBillPaths(orderNumber: string) {
@@ -197,18 +200,22 @@ export async function saveOrderBillOnServer(
 
   const pdfBuffer = await renderOrderBillPdfBuffer(billData);
   const paths = getSafeBillPaths(order.orderNumber);
-  await mkdir(BILLS_STORAGE_DIR, { recursive: true });
+  try {
+    await mkdir(BILLS_STORAGE_DIR, { recursive: true });
 
-  const jsonSnapshot = {
-    ...billData,
-    pdfFilePath: paths.relativePdfPath,
-    generatedAt: new Date().toISOString(),
-  };
+    const jsonSnapshot = {
+      ...billData,
+      pdfFilePath: paths.relativePdfPath,
+      generatedAt: new Date().toISOString(),
+    };
 
-  await Promise.all([
-    writeFile(paths.pdfPath, pdfBuffer),
-    writeFile(paths.jsonPath, JSON.stringify(jsonSnapshot, null, 2), "utf8"),
-  ]);
+    await Promise.all([
+      writeFile(paths.pdfPath, pdfBuffer),
+      writeFile(paths.jsonPath, JSON.stringify(jsonSnapshot, null, 2), "utf8"),
+    ]);
+  } catch {
+    // Ephemeral / read-only runtimes still serve the generated PDF buffer directly
+  }
 
   const appBase =
     process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/$/, "") ||
