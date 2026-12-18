@@ -32,6 +32,8 @@ To promote an initial `SUPER_ADMIN` user after registering via `/register`:
 
 1. Connect GitHub repository to **Vercel** (`.github/workflows/ci.yml` runs typecheck, lint, Vitest, and Next.js build on every push/PR).
 2. Configure all environment variables from `.env.example` in Vercel (Encrypted Environment Variables, separate scopes for Preview vs Production).
+   - Set `APP_URL` to the canonical public origin (for example, `https://www.nikitanovelty.shop`) in deployed environments so shared product links use the storefront domain.
+   - Set `SENTRY_AUTH_TOKEN` as a secret in each build environment where Sentry releases and source-map uploads are needed. `SENTRY_ORG` and `SENTRY_PROJECT` identify the Sentry project; `SENTRY_DSN` is used at runtime to send events.
 3. Register webhook URLs in external dashboards:
    - **Razorpay:** `https://www.yourbrand.com/api/webhooks/razorpay` (events: `payment.captured`, `payment.failed`, `order.paid`, `refund.processed`, `refund.failed`)
    - **Meta WhatsApp:** `https://www.yourbrand.com/api/webhooks/whatsapp`
