@@ -1,9 +1,8 @@
 import type { MetadataRoute } from "next";
+import { getSiteMetadataBaseUrl } from "@/lib/site-url";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = (
-    process.env.APP_URL ?? "http://localhost:3000"
-  ).replace(/\/+$/, "");
+  const baseUrl = getSiteMetadataBaseUrl();
 
   return {
     rules: [

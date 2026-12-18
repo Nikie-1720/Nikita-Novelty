@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { hasDatabaseConfig } from "@/lib/env";
+import { getSiteMetadataBaseUrl } from "@/lib/site-url";
 import { getStorefrontConfig } from "@/modules/content/store-config.service";
 import {
   buildGoogleMerchantXml,
@@ -10,9 +11,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const baseUrl = (
-    process.env.APP_URL ?? "http://localhost:3000"
-  ).replace(/\/+$/, "");
+  const baseUrl = getSiteMetadataBaseUrl();
 
   const { config } = await getStorefrontConfig();
   let feedItems: MerchantFeedItem[] = [];

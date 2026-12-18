@@ -5,6 +5,7 @@ import path from "node:path";
 import { prisma } from "@/lib/db";
 import { NotFoundError } from "@/lib/errors";
 import { formatInrFromPaise } from "@/lib/money";
+import { getPublicShareBaseUrl } from "@/lib/site-url";
 import { formatIstDateTime } from "@/lib/timezone";
 import { renderOrderBillPdfBuffer, type PdfBillData } from "./bill-pdf";
 
@@ -23,25 +24,6 @@ function getSafeBillPaths(orderNumber: string) {
     jsonPath: path.join(BILLS_STORAGE_DIR, `${base}.json`),
     relativePdfPath: `storage/bills/${base}.pdf`,
   };
-}
-
-function resolvePublicBaseUrl(): string {
-  const configured =
-    process.env.APP_URL?.trim().replace(/\/$/, "") ||
-    process.env.BETTER_AUTH_URL?.trim().replace(/\/$/, "");
-  if (
-    configured &&
-    (!process.env.VERCEL || !configured.includes("localhost"))
-  ) {
-    return configured;
-  }
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim().replace(/\/$/, "")}`;
-  }
-  if (process.env.VERCEL) {
-    return "https://www.nikitanovelty.shop";
-  }
-  return configured || "http://localhost:3000";
 }
 
 export function formatPaymentMethodLabel(method: string): string {
@@ -236,7 +218,7 @@ export async function saveOrderBillOnServer(
     // Ephemeral / read-only runtimes still serve the generated PDF buffer directly
   }
 
-  const appBase = resolvePublicBaseUrl();
+  const appBase = getPublicShareBaseUrl();
   const orderPortalUrl = `${appBase}/account/orders/${encodeURIComponent(order.orderNumber)}`;
 
   const itemsText = order.items

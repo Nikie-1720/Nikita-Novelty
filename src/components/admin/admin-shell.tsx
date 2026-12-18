@@ -116,6 +116,26 @@ export function AdminShell({
           })}
         </nav>
 
+        <div className="flex items-center justify-between border-t border-hairline px-4 py-2.5 text-xs lg:hidden">
+          <span className="truncate font-medium text-ink">{userName}</span>
+          <div className="flex shrink-0 items-center gap-4">
+            <Link
+              href="/"
+              className="text-ink-secondary underline underline-offset-4 hover:text-ink"
+            >
+              Storefront
+            </Link>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex items-center gap-1 text-ink-secondary hover:text-danger"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              Sign Out
+            </button>
+          </div>
+        </div>
+
         <div className="hidden border-t border-hairline p-4 lg:block">
           <p className="truncate text-xs font-medium text-ink">{userName}</p>
           <div className="mt-3 flex items-center justify-between gap-2 text-xs">
@@ -138,7 +158,7 @@ export function AdminShell({
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-5 sm:p-8 lg:p-10">{children}</main>
+      <main className="min-w-0 flex-1 p-5 sm:p-8 lg:p-10">{children}</main>
     </div>
   );
 }

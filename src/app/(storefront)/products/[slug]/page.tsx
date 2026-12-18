@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight, Star } from "lucide-react";
 import { ProductPurchaseShowcase } from "@/components/storefront/product-purchase-showcase";
 import { ProductCard } from "@/components/storefront/product-card";
+import { getPublicShareBaseUrl, getSiteMetadataBaseUrl } from "@/lib/site-url";
 import { getProductBySlug } from "@/modules/catalogue/catalogue.service";
 import { getStorefrontConfig } from "@/modules/content/store-config.service";
 import { getServerSessionContext } from "@/modules/auth/rbac";
@@ -55,10 +57,11 @@ export default async function ProductDetailPage({
       : typeof query.sku === "string" && query.sku.length > 0
         ? query.sku
         : undefined;
-  const [product, { config }, session] = await Promise.all([
+  const [product, { config }, session, reqHeaders] = await Promise.all([
     getProductBySlug(slug),
     getStorefrontConfig(),
     getServerSessionContext(),
+    headers(),
   ]);
 
   if (!product) {
@@ -69,8 +72,11 @@ export default async function ProductDetailPage({
     ? await isProductWishlistedByUser(session.userId, product.id)
     : false;
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const requestHost =
+    reqHeaders.get("x-forwarded-host") ?? reqHeaders.get("host");
+  const baseUrl = getSiteMetadataBaseUrl();
   const productUrl = `${baseUrl}/products/${product.slug}`;
+  const shareProductUrl = `${getPublicShareBaseUrl(requestHost)}/products/${product.slug}`;
   const defaultVariant =
     product.variants.find((v) => v.isDefault) ?? product.variants[0];
   const anyInStock = product.variants.some((v) => v.availableStock > 0);
@@ -143,7 +149,7 @@ export default async function ProductDetailPage({
       <ProductPurchaseShowcase
         productId={product.id}
         productName={product.name}
-        productUrl={productUrl}
+        productUrl={shareProductUrl}
         shortDescription={product.shortDescription}
         primaryCategory={product.primaryCategory}
         images={product.images}

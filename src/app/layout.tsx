@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import { MotionConfig } from "motion/react";
+import { getSiteMetadataBaseUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -24,9 +25,7 @@ export const metadata: Metadata = {
   },
   description:
     "Discover handcrafted saree covers, men's shirt covers, blouse covers, pooja bags, batuas, potli bags, elephant printed bags, designer bags, watch boxes, jewellery boxes, gift boxes, and pouches.",
-  metadataBase: new URL(
-    process.env.APP_URL ?? "http://localhost:3000"
-  ),
+  metadataBase: new URL(getSiteMetadataBaseUrl()),
 };
 
 export default function RootLayout({

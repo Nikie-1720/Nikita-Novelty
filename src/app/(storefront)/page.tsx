@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, Sparkles, Truck } from "lucide-react";
+import { getSiteMetadataBaseUrl } from "@/lib/site-url";
 import { ResilientImage } from "@/components/storefront/resilient-image";
 import {
   MotionChampagneRule,
@@ -40,9 +41,7 @@ export default async function HomePage() {
     ]);
 
   const { homepageConfig } = config;
-  const baseUrl = (
-    process.env.APP_URL ?? "http://localhost:3000"
-  ).replace(/\/+$/, "");
+  const baseUrl = getSiteMetadataBaseUrl();
 
   const orgJsonLd = {
     "@context": "https://schema.org",

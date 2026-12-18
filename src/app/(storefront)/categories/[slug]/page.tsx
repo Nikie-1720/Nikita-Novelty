@@ -16,6 +16,7 @@ import {
   getActiveCategories,
 } from "@/modules/content/store-config.service";
 import { Button } from "@/components/ui/button";
+import { getSiteMetadataBaseUrl } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
@@ -86,7 +87,7 @@ export default async function CategoryDetailPage({
   const categoryDescription =
     dbCategory?.description ?? fallbackCat?.description ?? null;
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const baseUrl = getSiteMetadataBaseUrl();
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",

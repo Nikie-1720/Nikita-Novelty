@@ -1,14 +1,13 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
 import { hasDatabaseConfig } from "@/lib/env";
+import { getSiteMetadataBaseUrl } from "@/lib/site-url";
 import { CORE_CATEGORY_FALLBACK } from "@/modules/content/store-config.service";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = (
-    process.env.APP_URL ?? "http://localhost:3000"
-  ).replace(/\/+$/, "");
+  const baseUrl = getSiteMetadataBaseUrl();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     "",

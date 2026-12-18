@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { handleApiError } from "@/lib/api-response";
+import { getSiteMetadataBaseUrl } from "@/lib/site-url";
 import { PERMISSIONS } from "@/modules/auth/permissions";
 import { requirePermission } from "@/modules/auth/rbac";
 import { buildOpenApiDocument } from "@/modules/docs/openapi";
@@ -12,9 +13,7 @@ export async function GET() {
       await requirePermission(PERMISSIONS.ANALYTICS_READ);
     }
 
-    const baseUrl = (
-      process.env.APP_URL ?? "http://localhost:3000"
-    ).replace(/\/+$/, "");
+    const baseUrl = getSiteMetadataBaseUrl();
 
     return NextResponse.json(buildOpenApiDocument(baseUrl));
   } catch (error) {

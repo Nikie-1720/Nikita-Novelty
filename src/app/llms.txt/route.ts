@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getSiteMetadataBaseUrl } from "@/lib/site-url";
 import {
   getActiveCategories,
   getStorefrontConfig,
@@ -7,9 +8,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const baseUrl = (
-    process.env.APP_URL ?? "http://localhost:3000"
-  ).replace(/\/+$/, "");
+  const baseUrl = getSiteMetadataBaseUrl();
 
   const [{ config }, { categories }] = await Promise.all([
     getStorefrontConfig(),
