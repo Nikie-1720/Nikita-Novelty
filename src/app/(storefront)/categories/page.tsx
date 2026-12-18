@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight } from "lucide-react";
+import { ResilientImage } from "@/components/storefront/resilient-image";
 import { listAllActiveCategories } from "@/modules/catalogue/catalogue.service";
 import { getActiveCategories } from "@/modules/content/store-config.service";
 
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Collections & Categories",
   description:
-    "Explore our complete range of saree covers, shirt covers, blouse covers, pooja bags, batuas, potli bags, elephant printed bags, designer bags, watch boxes, shoe covers, jewellery boxes, gift boxes, and pouches.",
+    "Explore our complete range of saree covers, shirt covers, blouse covers, pooja bags, batuas, potli bags, elephant printed bags, designer bags, watch boxes, jewellery boxes, gift boxes, and pouches.",
   alternates: { canonical: "/categories" },
 };
 
@@ -49,7 +49,7 @@ export default async function CategoriesPage() {
           >
             <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-hairline bg-white">
               {cat.imageUrl ? (
-                <Image
+                <ResilientImage
                   src={cat.imageUrl}
                   alt={cat.name}
                   fill

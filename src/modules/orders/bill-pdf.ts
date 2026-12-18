@@ -9,6 +9,17 @@ export function formatInrPdf(paise: number): string {
   return formatInrFromPaise(paise).replace(/₹\s*/g, "Rs. ");
 }
 
+function formatIndianDisplayPhone(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  }
+  return raw;
+}
+
 export interface PdfBillData {
   invoiceNumber: string;
   orderNumber: string;
@@ -43,7 +54,7 @@ export interface PdfBillData {
 }
 
 /**
- * Renders a crisp, print-ready A4 PDF Tax Invoice / Order Bill buffer via PDFKit.
+ * Renders a crisp, print-ready A4 PDF Retail Invoice / Order Bill buffer via PDFKit.
  */
 export async function renderOrderBillPdfBuffer(
   data: PdfBillData
@@ -64,76 +75,96 @@ export async function renderOrderBillPdfBuffer(
     doc.on("end", () => resolve(Buffer.concat(chunks)));
     doc.on("error", reject);
 
+    // Strict A4 bounds: page width = 595.28pt, 42pt margins on left & right
     const pageLeft = 42;
     const pageRight = 553;
-    const contentWidth = pageRight - pageLeft;
+    const contentWidth = pageRight - pageLeft; // 511pt
 
+    // Table & Totals aligned columns strictly within [42 .. 553]
+    const colIdxX = pageLeft + 8;
+    const colIdxW = 24;
+    const colDescX = pageLeft + 38;
+    const colDescW = 228;
+    const colQtyX = pageLeft + 272;
+    const colQtyW = 36;
+    const colUnitX = pageLeft + 314;
+    const colUnitW = 88;
+    const colTotalX = pageLeft + 410;
+    const colTotalW = 91; // ends at 42 + 410 + 91 = 543 (10pt right inset inside 553)
+
+    // ── Header Left (Brand & Shop Info) ──────────────────────────────────────
     doc
       .font("Helvetica-Bold")
-      .fontSize(9)
+      .fontSize(8.5)
       .fillColor("#9E7F47")
-      .text("RETAIL INVOICE & ORDER BILL", pageLeft, 42);
+      .text("RETAIL INVOICE & ORDER BILL", pageLeft, 42, { width: 295 });
 
     doc
       .font("Helvetica-Bold")
       .fontSize(20)
       .fillColor("#111111")
-      .text(data.brandName, pageLeft, 56, { width: 300 });
+      .text(data.brandName, pageLeft, 56, { width: 295 });
 
     let leftHeaderY = doc.y + 4;
     doc
       .font("Helvetica")
-      .fontSize(9)
+      .fontSize(8.5)
       .fillColor("#4A4A4A")
-      .text(data.shopAddressText, pageLeft, leftHeaderY, { width: 290 });
-    leftHeaderY = doc.y + 2;
+      .text(data.shopAddressText, pageLeft, leftHeaderY, { width: 285 });
+    leftHeaderY = doc.y + 3;
 
+    const formattedSupportPhone = data.supportPhone
+      ? formatIndianDisplayPhone(data.supportPhone)
+      : "";
     const contactLine = [
-      data.supportPhone
-        ? `Phone / WhatsApp: +${data.supportPhone.replace(/^\+/, "")}`
-        : null,
+      formattedSupportPhone ? `WhatsApp / Phone: ${formattedSupportPhone}` : null,
       data.supportEmail ? `Email: ${data.supportEmail}` : null,
     ]
       .filter(Boolean)
-      .join("  |  ");
+      .join("   |   ");
+
     if (contactLine) {
-      doc.text(contactLine, pageLeft, leftHeaderY, { width: 310 });
-      leftHeaderY = doc.y + 2;
+      doc.text(contactLine, pageLeft, leftHeaderY, { width: 295 });
+      leftHeaderY = doc.y + 3;
     }
     if (data.gstin) {
       doc
         .font("Helvetica-Bold")
         .fillColor("#111111")
-        .text(`GSTIN: ${data.gstin}`, pageLeft, leftHeaderY, { width: 290 });
+        .text(`GSTIN: ${data.gstin}`, pageLeft, leftHeaderY, { width: 285 });
       leftHeaderY = doc.y + 2;
     }
+
+    // ── Header Right (Invoice Metadata) ──────────────────────────────────────
+    const metaX = 348;
+    const metaW = pageRight - metaX; // ends cleanly at 553
 
     doc
       .font("Helvetica-Bold")
       .fontSize(10)
       .fillColor("#111111")
-      .text(`Bill No: ${data.invoiceNumber}`, 360, 56, {
-        width: 193,
+      .text(`Bill No: ${data.invoiceNumber}`, metaX, 56, {
+        width: metaW,
         align: "right",
       });
     doc
       .font("Helvetica")
-      .fontSize(9)
+      .fontSize(8.5)
       .fillColor("#333333")
-      .text(`Order No: ${data.orderNumber}`, 360, doc.y + 3, {
-        width: 193,
+      .text(`Order No: ${data.orderNumber}`, metaX, doc.y + 3, {
+        width: metaW,
         align: "right",
       })
-      .text(`Date (IST): ${data.placedAtIst}`, 360, doc.y + 2, {
-        width: 193,
+      .text(`Date (IST): ${data.placedAtIst}`, metaX, doc.y + 2, {
+        width: metaW,
         align: "right",
       })
-      .text(`Order Status: ${data.status}`, 360, doc.y + 2, {
-        width: 193,
+      .text(`Order Status: ${data.status}`, metaX, doc.y + 2, {
+        width: metaW,
         align: "right",
       })
-      .text(`Payment Status: ${data.paymentStatus}`, 360, doc.y + 2, {
-        width: 193,
+      .text(`Payment Status: ${data.paymentStatus}`, metaX, doc.y + 2, {
+        width: metaW,
         align: "right",
       });
 
@@ -145,56 +176,102 @@ export async function renderOrderBillPdfBuffer(
       .lineTo(pageRight, headerBottomY)
       .stroke();
 
+    // ── Customer & Payment Details Card ──────────────────────────────────────
     const boxTopY = headerBottomY + 14;
-    const addrTextHeight = doc.heightOfString(data.shippingAddressText, {
-      width: 265,
+    const leftBoxX = pageLeft + 14;
+    const leftBoxW = 246;
+    const splitLineX = pageLeft + 276;
+    const rightBoxX = splitLineX + 16;
+    const rightBoxW = pageRight - rightBoxX - 12;
+
+    const contactSub = [
+      data.recipientPhone
+        ? `Phone: ${formatIndianDisplayPhone(data.recipientPhone)}`
+        : null,
+      data.recipientEmail ? `Email: ${data.recipientEmail}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    doc.font("Helvetica-Bold").fontSize(10);
+    const nameH = doc.heightOfString(data.recipientName, { width: leftBoxW });
+    doc.font("Helvetica").fontSize(8.5);
+    const addrH = doc.heightOfString(data.shippingAddressText, { width: leftBoxW });
+    const contactH = contactSub
+      ? doc.heightOfString(contactSub, { width: leftBoxW })
+      : 0;
+    const leftBlockH = 34 + nameH + addrH + contactH;
+
+    doc.font("Helvetica-Bold").fontSize(10);
+    const payMethodH = doc.heightOfString(data.paymentMethodLabel, {
+      width: rightBoxW,
     });
-    const boxHeight = Math.max(76, 46 + addrTextHeight);
+    doc.font("Helvetica").fontSize(8.5);
+    const payRefH = data.paymentReference
+      ? doc.heightOfString(`Ref: ${data.paymentReference}`, { width: rightBoxW }) + 4
+      : 0;
+    const couponH = data.couponCode
+      ? doc.heightOfString(`Coupon Applied: ${data.couponCode}`, {
+          width: rightBoxW,
+        }) + 4
+      : 0;
+    const rightBlockH = 34 + payMethodH + payRefH + couponH + 14;
+
+    const boxHeight = Math.max(82, leftBlockH, rightBlockH);
 
     doc
       .rect(pageLeft, boxTopY, contentWidth, boxHeight)
       .fillAndStroke("#FAF9F6", "#E5E2DC");
 
     doc
+      .strokeColor("#E5E2DC")
+      .lineWidth(0.75)
+      .moveTo(splitLineX, boxTopY + 10)
+      .lineTo(splitLineX, boxTopY + boxHeight - 10)
+      .stroke();
+
+    // Left column
+    doc
       .font("Helvetica-Bold")
-      .fontSize(8)
-      .fillColor("#666666")
-      .text("BILLED & SHIPPED TO", pageLeft + 12, boxTopY + 10);
+      .fontSize(7.5)
+      .fillColor("#777777")
+      .text("BILLED & SHIPPED TO", leftBoxX, boxTopY + 11, {
+        width: leftBoxW,
+      });
 
     doc
       .font("Helvetica-Bold")
       .fontSize(10)
       .fillColor("#111111")
-      .text(data.recipientName, pageLeft + 12, boxTopY + 23, { width: 265 });
+      .text(data.recipientName, leftBoxX, doc.y + 4, { width: leftBoxW });
 
     doc
       .font("Helvetica")
       .fontSize(8.5)
       .fillColor("#4A4A4A")
-      .text(data.shippingAddressText, pageLeft + 12, doc.y + 2, { width: 265 });
+      .text(data.shippingAddressText, leftBoxX, doc.y + 3, {
+        width: leftBoxW,
+      });
 
-    const contactSub = [
-      data.recipientPhone ? `Phone: ${data.recipientPhone}` : null,
-      data.recipientEmail ? `Email: ${data.recipientEmail}` : null,
-    ]
-      .filter(Boolean)
-      .join("  |  ");
     if (contactSub) {
-      doc.text(contactSub, pageLeft + 12, doc.y + 2, { width: 280 });
+      doc.text(contactSub, leftBoxX, doc.y + 3, { width: leftBoxW });
     }
 
+    // Right column
     doc
       .font("Helvetica-Bold")
-      .fontSize(8)
-      .fillColor("#666666")
-      .text("PAYMENT DETAILS", pageLeft + 305, boxTopY + 10);
+      .fontSize(7.5)
+      .fillColor("#777777")
+      .text("PAYMENT DETAILS", rightBoxX, boxTopY + 11, {
+        width: rightBoxW,
+      });
 
     doc
       .font("Helvetica-Bold")
       .fontSize(10)
       .fillColor("#111111")
-      .text(data.paymentMethodLabel, pageLeft + 305, boxTopY + 23, {
-        width: 194,
+      .text(data.paymentMethodLabel, rightBoxX, doc.y + 4, {
+        width: rightBoxW,
       });
 
     if (data.paymentReference) {
@@ -202,8 +279,8 @@ export async function renderOrderBillPdfBuffer(
         .font("Helvetica")
         .fontSize(8.5)
         .fillColor("#4A4A4A")
-        .text(`Ref: ${data.paymentReference}`, pageLeft + 305, doc.y + 3, {
-          width: 194,
+        .text(`Ref: ${data.paymentReference}`, rightBoxX, doc.y + 3, {
+          width: rightBoxW,
         });
     }
     if (data.couponCode) {
@@ -211,52 +288,62 @@ export async function renderOrderBillPdfBuffer(
         .font("Helvetica")
         .fontSize(8.5)
         .fillColor("#1D7236")
-        .text(`Coupon Applied: ${data.couponCode}`, pageLeft + 305, doc.y + 3, {
-          width: 194,
+        .text(`Coupon Applied: ${data.couponCode}`, rightBoxX, doc.y + 3, {
+          width: rightBoxW,
         });
     }
+    doc
+      .font("Helvetica")
+      .fontSize(8)
+      .fillColor("#666666")
+      .text("Currency: INR (Indian Rupee)", rightBoxX, doc.y + 4, {
+        width: rightBoxW,
+      });
 
+    // ── Line Items Table ─────────────────────────────────────────────────────
     let y = boxTopY + boxHeight + 18;
     const drawTableHeader = (topY: number) => {
-      doc.rect(pageLeft, topY, contentWidth, 24).fill("#111111");
-      doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#FFFFFF");
-      doc.text("#", pageLeft + 8, topY + 7, { width: 24, align: "center" });
-      doc.text("ITEM DESCRIPTION", pageLeft + 38, topY + 7, { width: 250 });
-      doc.text("QTY", pageLeft + 296, topY + 7, { width: 38, align: "center" });
-      doc.text("UNIT PRICE", pageLeft + 340, topY + 7, {
-        width: 92,
+      doc.rect(pageLeft, topY, contentWidth, 26).fill("#111111");
+      doc.font("Helvetica-Bold").fontSize(8).fillColor("#FFFFFF");
+      doc.text("#", colIdxX, topY + 8, { width: colIdxW, align: "center" });
+      doc.text("ITEM DESCRIPTION", colDescX, topY + 8, { width: colDescW });
+      doc.text("QTY", colQtyX, topY + 8, { width: colQtyW, align: "center" });
+      doc.text("UNIT PRICE", colUnitX, topY + 8, {
+        width: colUnitW,
         align: "right",
       });
-      doc.text("LINE TOTAL", pageLeft + 440, topY + 7, {
-        width: 102,
+      doc.text("LINE TOTAL", colTotalX, topY + 8, {
+        width: colTotalW,
         align: "right",
       });
-      return topY + 24;
+      return topY + 26;
     };
 
     y = drawTableHeader(y);
 
     data.items.forEach((item, idx) => {
       const subtitle = `${item.variantTitle}  |  SKU: ${item.sku}`;
-      const titleH = doc.heightOfString(item.productName, { width: 250 });
-      const subH = doc.heightOfString(subtitle, { width: 250 });
-      const rowH = Math.max(34, titleH + subH + 16);
+      doc.font("Helvetica-Bold").fontSize(9.5);
+      const titleH = doc.heightOfString(item.productName, { width: colDescW });
+      doc.font("Helvetica").fontSize(8);
+      const subH = doc.heightOfString(subtitle, { width: colDescW });
+      const rowH = Math.max(36, titleH + subH + 18);
 
-      if (y + rowH > 720) {
+      if (y + rowH > 690) {
         doc.addPage();
         y = drawTableHeader(42);
       }
 
-      if (idx % 2 === 1) {
-        doc.rect(pageLeft, y, contentWidth, rowH).fill("#FAF9F6");
-      }
+      doc
+        .rect(pageLeft, y, contentWidth, rowH)
+        .fill(idx % 2 === 1 ? "#FAF9F6" : "#FFFFFF");
 
       doc
         .font("Helvetica")
         .fontSize(9)
         .fillColor("#333333")
-        .text(String(idx + 1), pageLeft + 8, y + 9, {
-          width: 24,
+        .text(String(idx + 1), colIdxX, y + 10, {
+          width: colIdxW,
           align: "center",
         });
 
@@ -264,24 +351,24 @@ export async function renderOrderBillPdfBuffer(
         .font("Helvetica-Bold")
         .fontSize(9.5)
         .fillColor("#111111")
-        .text(item.productName, pageLeft + 38, y + 8, { width: 250 });
+        .text(item.productName, colDescX, y + 8, { width: colDescW });
 
       doc
         .font("Helvetica")
         .fontSize(8)
         .fillColor("#666666")
-        .text(subtitle, pageLeft + 38, doc.y + 1, { width: 250 });
+        .text(subtitle, colDescX, doc.y + 2, { width: colDescW });
 
       doc
         .font("Helvetica")
         .fontSize(9)
         .fillColor("#111111")
-        .text(String(item.quantity), pageLeft + 296, y + 9, {
-          width: 38,
+        .text(String(item.quantity), colQtyX, y + 10, {
+          width: colQtyW,
           align: "center",
         })
-        .text(formatInrPdf(item.unitPricePaise), pageLeft + 340, y + 9, {
-          width: 92,
+        .text(formatInrPdf(item.unitPricePaise), colUnitX, y + 10, {
+          width: colUnitW,
           align: "right",
         });
 
@@ -289,35 +376,46 @@ export async function renderOrderBillPdfBuffer(
         .font("Helvetica-Bold")
         .fontSize(9)
         .fillColor("#111111")
-        .text(formatInrPdf(item.lineTotalPaise), pageLeft + 440, y + 9, {
-          width: 102,
+        .text(formatInrPdf(item.lineTotalPaise), colTotalX, y + 10, {
+          width: colTotalW,
           align: "right",
         });
 
-      y += rowH;
+      // Vertical table outer frame lines + bottom row divider
       doc
         .strokeColor("#E5E2DC")
         .lineWidth(0.75)
         .moveTo(pageLeft, y)
-        .lineTo(pageRight, y)
+        .lineTo(pageLeft, y + rowH)
+        .moveTo(pageRight, y)
+        .lineTo(pageRight, y + rowH)
+        .moveTo(pageLeft, y + rowH)
+        .lineTo(pageRight, y + rowH)
         .stroke();
+
+      y += rowH;
     });
 
-    if (y + 130 > 780) {
+    // ── Summary & Totals Block ───────────────────────────────────────────────
+    if (y + 150 > 780) {
       doc.addPage();
       y = 48;
     }
 
-    let sumY = y + 16;
-    const labelX = 335;
-    const valX = 442;
-    const valW = 102;
+    const sumBoxX = 314;
+    const sumBoxW = pageRight - sumBoxX; // 239pt (ends at 553)
+    const labelX = sumBoxX + 12;
+    const labelW = 114;
+    const valX = colTotalX;
+    const valW = colTotalW;
+
+    let sumY = y + 18;
 
     doc
       .font("Helvetica")
-      .fontSize(9.5)
+      .fontSize(9)
       .fillColor("#555555")
-      .text("Subtotal", labelX, sumY, { width: 100 })
+      .text("Subtotal", labelX, sumY, { width: labelW })
       .text(formatInrPdf(data.subtotalPaise), valX, sumY, {
         width: valW,
         align: "right",
@@ -327,7 +425,7 @@ export async function renderOrderBillPdfBuffer(
     if (data.discountPaise > 0) {
       doc
         .fillColor("#1D7236")
-        .text("Discount", labelX, sumY, { width: 100 })
+        .text("Discount", labelX, sumY, { width: labelW })
         .text(`-${formatInrPdf(data.discountPaise)}`, valX, sumY, {
           width: valW,
           align: "right",
@@ -337,34 +435,32 @@ export async function renderOrderBillPdfBuffer(
 
     doc
       .fillColor("#555555")
-      .text("Shipping", labelX, sumY, { width: 100 })
+      .text("Shipping", labelX, sumY, { width: labelW })
       .text(
         data.shippingPaise === 0 ? "Free" : formatInrPdf(data.shippingPaise),
         valX,
         sumY,
         { width: valW, align: "right" }
       );
-    sumY += 14;
+    sumY += 16;
 
+    // Highlighted Grand Total bar
     doc
-      .strokeColor("#111111")
-      .lineWidth(1.2)
-      .moveTo(labelX, sumY)
-      .lineTo(pageRight, sumY)
-      .stroke();
-    sumY += 10;
+      .rect(sumBoxX, sumY, sumBoxW, 30)
+      .fillAndStroke("#FAF9F6", "#111111");
 
     doc
       .font("Helvetica-Bold")
-      .fontSize(12)
+      .fontSize(10.5)
       .fillColor("#111111")
-      .text("Grand Total (INR)", labelX, sumY, { width: 110 })
-      .text(formatInrPdf(data.totalPaise), valX, sumY, {
+      .text("Grand Total (INR)", labelX, sumY + 9, { width: labelW })
+      .text(formatInrPdf(data.totalPaise), valX, sumY + 9, {
         width: valW,
         align: "right",
       });
 
-    const footerY = Math.max(sumY + 42, 740);
+    // ── Footer ───────────────────────────────────────────────────────────────
+    const footerY = Math.max(sumY + 52, 745);
     doc
       .strokeColor("#E5E2DC")
       .lineWidth(0.75)
@@ -382,10 +478,10 @@ export async function renderOrderBillPdfBuffer(
           : "Applicable taxes summarized per order.",
         pageLeft,
         footerY + 10,
-        { width: 240 }
+        { width: 235 }
       )
       .text(
-        `Computer-generated PDF bill archived on server - ${data.brandName}`,
+        `Thank you for shopping with ${data.brandName}. Digitally generated invoice.`,
         pageLeft + 240,
         footerY + 10,
         { width: contentWidth - 240, align: "right" }

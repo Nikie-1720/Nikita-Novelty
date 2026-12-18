@@ -327,7 +327,8 @@ export function CartView({ initialCart }: CartViewProps) {
         )}
 
         <p className="text-center text-[11px] text-ink-muted">
-          All prices and stock are verified on the server at checkout.
+          You&apos;ll sign in or create an account at checkout to verify stock,
+          save your order, and download your invoice.
         </p>
       </aside>
     </div>

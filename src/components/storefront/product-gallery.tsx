@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
+import { ResilientImage } from "@/components/storefront/resilient-image";
 import { cn } from "@/lib/utils";
 import type {
   ProductImageDetail,
@@ -77,7 +77,7 @@ export function ProductGallery({
     <div className="space-y-4">
       <div className="relative aspect-[4/3] w-full overflow-hidden border border-hairline bg-white">
         {activeImage ? (
-          <Image
+          <ResilientImage
             src={activeImage.url}
             alt={activeImage.altText || productName}
             fill
@@ -111,7 +111,7 @@ export function ProductGallery({
                   : "border-hairline hover:border-ink-secondary"
               )}
             >
-              <Image
+              <ResilientImage
                 src={img.url}
                 alt={img.altText || `${productName} view ${idx + 1}`}
                 fill

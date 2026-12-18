@@ -4,6 +4,7 @@ import {
   enforceRateLimit,
   extractClientIp,
 } from "@/integrations/redis/rate-limit";
+import { requireSession } from "@/modules/auth/rbac";
 import { razorpayFailureSchema } from "@/modules/payments/payments.schemas";
 import { recordRazorpayPaymentFailure } from "@/modules/payments/payments.service";
 
@@ -14,6 +15,7 @@ export async function POST(request: NextRequest) {
       limit: 30,
       windowSeconds: 60,
     });
+    await requireSession();
     const body: unknown = await request.json();
     const parsed = razorpayFailureSchema.parse(body);
     const result = await recordRazorpayPaymentFailure(parsed);

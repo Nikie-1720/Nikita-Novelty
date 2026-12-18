@@ -2,7 +2,10 @@ import "server-only";
 import { AppError } from "@/lib/errors";
 
 export function getResendConfig() {
-  const apiKey = process.env.RESEND_API_KEY?.trim() ?? "";
+  const apiKey =
+    process.env.RESEND_API_KEY?.trim() ||
+    process.env.API_KEY?.trim() ||
+    "";
   const fromEmail =
     process.env.EMAIL_FROM?.trim() || "orders@example.com";
 

@@ -4,6 +4,7 @@ import {
   enforceRateLimit,
   extractClientIp,
 } from "@/integrations/redis/rate-limit";
+import { requireSession } from "@/modules/auth/rbac";
 import { razorpayVerifySchema } from "@/modules/payments/payments.schemas";
 import { verifyAndCaptureRazorpayPayment } from "@/modules/payments/payments.service";
 
@@ -14,6 +15,7 @@ export async function POST(request: NextRequest) {
       limit: 20,
       windowSeconds: 60,
     });
+    await requireSession();
     const body: unknown = await request.json();
     const parsed = razorpayVerifySchema.parse(body);
     const result = await verifyAndCaptureRazorpayPayment(parsed);

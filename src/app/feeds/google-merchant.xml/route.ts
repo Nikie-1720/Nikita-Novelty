@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const baseUrl = (
-    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
+    process.env.APP_URL ?? "http://localhost:3000"
   ).replace(/\/+$/, "");
 
   const { config } = await getStorefrontConfig();

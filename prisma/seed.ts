@@ -44,13 +44,6 @@ const INITIAL_CATEGORIES = [
     sortOrder: 5,
   },
   {
-    name: "Shoe Covers",
-    slug: "shoe-cover",
-    description: "Dust-resistant travel and storage pouches for footwear protection.",
-    imageUrl: null,
-    sortOrder: 6,
-  },
-  {
     name: "Jewellery Boxes",
     slug: "jewellery-box",
     description: "Lined compartmentalized cases for rings, bangles, necklaces, and heirloom pieces.",

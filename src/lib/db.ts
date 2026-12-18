@@ -33,7 +33,6 @@ export const DB_TX_OPTIONS = {
  * Marks cookies as Secure on HTTPS / Vercel deployments while keeping local HTTP servers functional.
  */
 export function shouldUseSecureCookie(): boolean {
-  const url =
-    process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "";
+  const url = process.env.BETTER_AUTH_URL ?? process.env.APP_URL ?? "";
   return url.startsWith("https://") || process.env.VERCEL === "1";
 }

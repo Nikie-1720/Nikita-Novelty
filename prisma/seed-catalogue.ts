@@ -2147,7 +2147,6 @@ async function main() {
     "blouse-cover": "/catalogue/blouse-cover-group.jpg",
     "pooja-bag": "/catalogue/pooja-bag-group.jpg",
     "batua": "/catalogue/batua-group.jpg",
-    "shoe-cover": null,
     "jewellery-box": "/catalogue/bangle-rod-cylindrical-group.jpg",
     "gift-box": "/catalogue/jewelry-12pocket-group.jpg",
     "pouches": "/catalogue/pouch-embroidered-group.jpg",

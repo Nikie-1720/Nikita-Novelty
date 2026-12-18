@@ -4,6 +4,7 @@ import {
   enforceRateLimit,
   extractClientIp,
 } from "@/integrations/redis/rate-limit";
+import { requireSession } from "@/modules/auth/rbac";
 import { directPaymentConfirmSchema } from "@/modules/payments/payments.schemas";
 import { confirmDirectOrderPayment } from "@/modules/payments/payments.service";
 
@@ -14,6 +15,7 @@ export async function POST(request: NextRequest) {
       limit: 25,
       windowSeconds: 60,
     });
+    await requireSession();
     const body: unknown = await request.json();
     const parsed = directPaymentConfirmSchema.parse(body);
     const result = await confirmDirectOrderPayment(parsed);

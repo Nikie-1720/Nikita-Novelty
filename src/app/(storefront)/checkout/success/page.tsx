@@ -125,7 +125,7 @@ export default async function CheckoutSuccessPage({
         <p className="text-sm text-ink-secondary">
           {isPendingPayment
             ? "Your order and inventory are reserved for 15 minutes. Complete your payment below via Razorpay, UPI QR Code, or switch to Cash on Delivery."
-            : "Thank you for your order. Your itemized PDF bill is archived on our server and ready to download below."}
+            : "Thank you for your order. Your itemized PDF invoice is ready below and available anytime in My Orders."}
         </p>
         <p className="text-xs text-ink-muted">
           Placed on {formatIstDateTime(order.placedAt)}
@@ -171,7 +171,10 @@ export default async function CheckoutSuccessPage({
                 </a>
               </Button>
               <Button asChild size="sm">
-                <a href={`${order.billUrl}?download=1`}>
+                <a
+                  href={`${order.billUrl}?download=1`}
+                  download={`INV-${order.orderNumber}.pdf`}
+                >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   Download PDF Bill
                 </a>
@@ -198,13 +201,14 @@ export default async function CheckoutSuccessPage({
             <div className="border border-hairline bg-alabaster p-3.5 space-y-1">
               <p className="flex items-center gap-1.5 font-semibold text-ink">
                 <FileText className="h-3.5 w-3.5 text-champagne" />
-                Server PDF Archive
+                PDF Invoice Ready
               </p>
               <p className="text-ink-secondary">
-                Saved at{" "}
-                <span className="font-mono text-[11px]">
-                  {order.billFilePath ?? `storage/bills/${order.orderNumber}.pdf`}
-                </span>
+                Use &ldquo;Download PDF Bill&rdquo; above to save invoice{" "}
+                <span className="font-semibold text-ink">
+                  INV-{order.orderNumber}.pdf
+                </span>{" "}
+                directly to your device.
               </p>
             </div>
             <div className="border border-hairline bg-alabaster p-3.5 space-y-1.5">
@@ -215,7 +219,7 @@ export default async function CheckoutSuccessPage({
               <p className="text-ink-secondary">
                 {emailLog?.status === "SENT"
                   ? `Sent with PDF attachment to ${emailLog.recipient}`
-                  : `Queued on server for ${recipientEmail || "client email"} — add RESEND_API_KEY in .env to auto-email`}
+                  : `Order bill prepared for ${recipientEmail || "your account email"}.`}
               </p>
               {emailLog?.status !== "SENT" && customerMailtoUrl ? (
                 <a

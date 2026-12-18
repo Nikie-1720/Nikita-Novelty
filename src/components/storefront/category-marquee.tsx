@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import { ResilientImage } from "@/components/storefront/resilient-image";
 import {
   Flame,
   Footprints,
@@ -62,7 +62,7 @@ function MarqueeCard({ cat }: { cat: CategorySummary }) {
     >
       <div className="relative flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden border border-champagne/30 bg-alabaster transition-colors group-hover:bg-champagne-soft">
         {cat.imageUrl ? (
-          <Image
+          <ResilientImage
             src={cat.imageUrl}
             alt={cat.name}
             fill

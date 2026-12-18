@@ -64,6 +64,11 @@ export default async function AdminOrderDetailPage({
           <p className="text-xs text-ink-muted">
             Placed {formatIstDateTime(order.placedAt)}
           </p>
+          {billSnapshot ? (
+            <p className="mt-1 font-mono text-[11px] text-ink-muted">
+              Server Bill Archive: {billSnapshot.relativePath}
+            </p>
+          ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <a

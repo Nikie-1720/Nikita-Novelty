@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Shop All Collections",
   description:
-    "Browse handcrafted saree covers, shirt covers, blouse covers, pooja bags, batuas, potli bags, elephant printed bags, designer bags, watch boxes, shoe covers, jewellery boxes, gift boxes, and pouches.",
+    "Browse handcrafted saree covers, shirt covers, blouse covers, pooja bags, batuas, potli bags, elephant printed bags, designer bags, watch boxes, jewellery boxes, gift boxes, and pouches.",
   alternates: { canonical: "/shop" },
 };
 

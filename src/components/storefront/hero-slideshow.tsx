@@ -2,11 +2,11 @@
 
 import * as React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EditorialBackdrop } from "@/components/storefront/editorial-backdrop";
+import { ResilientImage } from "@/components/storefront/resilient-image";
 import { cn } from "@/lib/utils";
 
 interface HeroSlideshowProps {
@@ -220,10 +220,11 @@ export function HeroSlideshow({
                       tabIndex={activeSlide === 1 ? 0 : -1}
                       className="group/tile relative aspect-[4/3] overflow-hidden border border-hairline bg-white"
                     >
-                      <Image
+                      <ResilientImage
                         src={item.src}
                         alt={item.alt}
                         fill
+                        loading="eager"
                         sizes="(max-width: 1024px) 30vw, 150px"
                         className="object-contain p-0.5 transition-transform duration-500 group-hover/tile:scale-105"
                       />

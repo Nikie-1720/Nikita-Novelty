@@ -35,11 +35,11 @@ export interface RazorpayRefundResponse {
 }
 
 export function getRazorpayCredentials() {
-  const keyId =
-    process.env.RAZORPAY_KEY_ID?.trim() ||
-    process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim() ||
+  const keyId = process.env.RAZORPAY_KEY_ID?.trim() || "";
+  const keySecret =
+    process.env.RAZORPAY_KEY_SECRET?.trim() ||
+    process.env.RAZORPAY_SECRET?.trim() ||
     "";
-  const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim() ?? "";
   const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET?.trim() ?? "";
 
   return {

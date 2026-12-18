@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { Heart } from "lucide-react";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { MotionHoverLift } from "@/components/shared/motion-reveal";
+import { ResilientImage } from "@/components/storefront/resilient-image";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +50,7 @@ export function ProductCard({
         >
           {product.primaryImageUrl ? (
             <>
-              <Image
+              <ResilientImage
                 src={product.primaryImageUrl}
                 alt={product.primaryImageAlt ?? product.name}
                 fill
@@ -63,7 +63,7 @@ export function ProductCard({
                 )}
               />
               {product.secondaryImageUrl ? (
-                <Image
+                <ResilientImage
                   src={product.secondaryImageUrl}
                   alt={product.primaryImageAlt ?? product.name}
                   fill

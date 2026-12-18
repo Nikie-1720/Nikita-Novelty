@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { RegisterForm } from "@/components/auth/register-form";
+import { sanitizeAuthRedirectPath } from "@/lib/auth-redirect";
 import { getServerSessionContext } from "@/modules/auth/rbac";
 
 export const dynamic = "force-dynamic";
@@ -10,10 +12,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function RegisterPage() {
-  const session = await getServerSessionContext();
+interface RegisterPageProps {
+  searchParams: Promise<{ redirect?: string }>;
+}
+
+export default async function RegisterPage({ searchParams }: RegisterPageProps) {
+  const [{ redirect: rawRedirect }, session] = await Promise.all([
+    searchParams,
+    getServerSessionContext(),
+  ]);
   if (session) {
-    redirect("/account");
+    redirect(sanitizeAuthRedirectPath(rawRedirect));
   }
 
   return (
@@ -29,7 +38,9 @@ export default async function RegisterPage() {
           Save delivery addresses, bookmark trousseau organizers, and download invoices anytime.
         </p>
       </div>
-      <RegisterForm />
+      <Suspense fallback={null}>
+        <RegisterForm />
+      </Suspense>
     </div>
   );
 }

@@ -102,7 +102,11 @@ export function LoginForm() {
       <p className="pt-2 text-center text-xs text-ink-secondary">
         New here?{" "}
         <Link
-          href="/register"
+          href={
+            redirectTo !== "/account"
+              ? `/register?redirect=${encodeURIComponent(redirectTo)}`
+              : "/register"
+          }
           className="font-semibold text-ink underline underline-offset-4"
         >
           Create an Account

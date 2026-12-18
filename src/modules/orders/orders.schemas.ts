@@ -1,6 +1,6 @@
 import { z } from "zod";
 import {
-  indianPhoneRegex,
+  indianPhoneSchema,
   indianPincodeRegex,
 } from "@/modules/customers/customers.schemas";
 
@@ -11,10 +11,7 @@ export const checkoutSchema = z.object({
     .min(2, "Recipient name is required")
     .max(120),
   email: z.string().trim().email("Enter a valid email address").max(160),
-  phone: z
-    .string()
-    .trim()
-    .regex(indianPhoneRegex, "Enter a valid 10-digit Indian mobile number"),
+  phone: indianPhoneSchema,
   line1: z.string().trim().min(4, "Address line 1 is required").max(200),
   line2: z.string().trim().max(200).optional().or(z.literal("")),
   landmark: z.string().trim().max(120).optional().or(z.literal("")),

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { CheckoutForm } from "@/components/storefront/checkout-form";
 import { Button } from "@/components/ui/button";
+import { getServerSessionContext } from "@/modules/auth/rbac";
 import { getCheckoutContext } from "@/modules/orders/orders.service";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +14,11 @@ export const metadata: Metadata = {
 };
 
 export default async function CheckoutPage() {
+  const session = await getServerSessionContext();
+  if (!session) {
+    redirect("/login?redirect=/checkout");
+  }
+
   let ctx;
   try {
     ctx = await getCheckoutContext();

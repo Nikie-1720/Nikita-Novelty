@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useIsHydrated } from "@/lib/use-is-hydrated";
+import { sanitizeAuthRedirectPath } from "@/lib/auth-redirect";
 import { signUp } from "@/modules/auth/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,8 @@ import { PasswordInput } from "@/components/ui/password-input";
 
 export function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = sanitizeAuthRedirectPath(searchParams.get("redirect"));
   const hydrated = useIsHydrated();
 
   const [name, setName] = React.useState("");
@@ -57,7 +60,7 @@ export function RegisterForm() {
       fetch("/api/v1/cart"),
     ]);
 
-    router.push("/account");
+    router.push(redirectTo);
     router.refresh();
   };
 
@@ -138,7 +141,11 @@ export function RegisterForm() {
       <p className="pt-2 text-center text-xs text-ink-secondary">
         Already have an account?{" "}
         <Link
-          href="/login"
+          href={
+            redirectTo !== "/account"
+              ? `/login?redirect=${encodeURIComponent(redirectTo)}`
+              : "/login"
+          }
           className="font-semibold text-ink underline underline-offset-4"
         >
           Sign In

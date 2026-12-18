@@ -1,16 +1,40 @@
 import { z } from "zod";
 
-export const indianPhoneRegex = /^(\+91[\-\s]?)?[6-9]\d{9}$/;
+export const indianPhoneRegex = /^(?:(?:\+|0{0,2})91[\-\s]?|0)?[6-9]\d{9}$/;
 export const indianPincodeRegex = /^[1-9][0-9]{5}$/;
+
+export function normalizeIndianPhone(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (
+    digits.length === 12 &&
+    digits.startsWith("91") &&
+    /^[6-9]/.test(digits.slice(2))
+  ) {
+    return digits.slice(2);
+  }
+  if (
+    digits.length === 11 &&
+    digits.startsWith("0") &&
+    /^[6-9]/.test(digits.slice(1))
+  ) {
+    return digits.slice(1);
+  }
+  return digits;
+}
+
+export const indianPhoneSchema = z
+  .string()
+  .trim()
+  .transform((val) => val.replace(/[\s\-()]/g, ""))
+  .refine(
+    (val) => /^(?:\+?91|0)?[6-9]\d{9}$/.test(val),
+    "Enter a valid 10-digit Indian mobile number"
+  )
+  .transform((val) => normalizeIndianPhone(val));
 
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(120),
-  phone: z
-    .string()
-    .trim()
-    .regex(indianPhoneRegex, "Enter a valid 10-digit Indian mobile number")
-    .optional()
-    .or(z.literal("")),
+  phone: indianPhoneSchema.optional().or(z.literal("")),
   whatsappOptIn: z.boolean().optional(),
 });
 
@@ -21,10 +45,7 @@ export const addressSchema = z.object({
     .trim()
     .min(2, "Recipient name is required")
     .max(120),
-  phone: z
-    .string()
-    .trim()
-    .regex(indianPhoneRegex, "Enter a valid 10-digit Indian mobile number"),
+  phone: indianPhoneSchema,
   line1: z.string().trim().min(4, "Address line 1 is required").max(200),
   line2: z.string().trim().max(200).optional().or(z.literal("")),
   landmark: z.string().trim().max(120).optional().or(z.literal("")),

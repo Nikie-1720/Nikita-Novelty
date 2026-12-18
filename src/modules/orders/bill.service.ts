@@ -25,6 +25,25 @@ function getSafeBillPaths(orderNumber: string) {
   };
 }
 
+function resolvePublicBaseUrl(): string {
+  const configured =
+    process.env.APP_URL?.trim().replace(/\/$/, "") ||
+    process.env.BETTER_AUTH_URL?.trim().replace(/\/$/, "");
+  if (
+    configured &&
+    (!process.env.VERCEL || !configured.includes("localhost"))
+  ) {
+    return configured;
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim().replace(/\/$/, "")}`;
+  }
+  if (process.env.VERCEL) {
+    return "https://www.nikitanovelty.shop";
+  }
+  return configured || "http://localhost:3000";
+}
+
 export function formatPaymentMethodLabel(method: string): string {
   switch (method) {
     case "UPI_QR":
@@ -217,10 +236,8 @@ export async function saveOrderBillOnServer(
     // Ephemeral / read-only runtimes still serve the generated PDF buffer directly
   }
 
-  const appBase =
-    process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/$/, "") ||
-    "http://localhost:3000";
-  const pdfDownloadUrl = `${appBase}/api/v1/orders/${encodeURIComponent(order.orderNumber)}/bill?download=1`;
+  const appBase = resolvePublicBaseUrl();
+  const orderPortalUrl = `${appBase}/account/orders/${encodeURIComponent(order.orderNumber)}`;
 
   const itemsText = order.items
     .map(
@@ -246,7 +263,7 @@ export async function saveOrderBillOnServer(
     `Shipping: ${order.shippingPaise === 0 ? "Free" : formatInrFromPaise(order.shippingPaise)}`,
     `*Total Paid/Payable:* ${formatInrFromPaise(order.totalPaise)}`,
     ``,
-    `*Download PDF Bill:* ${pdfDownloadUrl}`,
+    `*Order & Invoice Portal:* ${orderPortalUrl}`,
     `*Deliver To:* ${shippingAddressText}`,
     `*Shop Address:* ${shopAddressText}`,
   ].join("\n");

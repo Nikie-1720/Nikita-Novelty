@@ -17,7 +17,7 @@ const authSecret =
 
 const authBaseUrl =
   process.env.BETTER_AUTH_URL ??
-  process.env.NEXT_PUBLIC_APP_URL ??
+  process.env.APP_URL ??
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
     : process.env.VERCEL_URL
@@ -28,7 +28,7 @@ const trustedOrigins = Array.from(
   new Set(
     [
       authBaseUrl,
-      process.env.NEXT_PUBLIC_APP_URL,
+      process.env.APP_URL,
       "https://www.nikitanovelty.shop",
       "https://nikitanovelty.shop",
       process.env.VERCEL_PROJECT_PRODUCTION_URL

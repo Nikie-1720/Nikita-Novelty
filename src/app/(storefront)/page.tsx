@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowRight, ShieldCheck, Sparkles, Truck } from "lucide-react";
+import { ResilientImage } from "@/components/storefront/resilient-image";
 import {
   MotionChampagneRule,
   MotionHoverLift,
@@ -41,7 +41,7 @@ export default async function HomePage() {
 
   const { homepageConfig } = config;
   const baseUrl = (
-    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
+    process.env.APP_URL ?? "http://localhost:3000"
   ).replace(/\/+$/, "");
 
   const orgJsonLd = {
@@ -122,7 +122,7 @@ export default async function HomePage() {
                 >
                   <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-hairline bg-white">
                     {cat.imageUrl ? (
-                      <Image
+                      <ResilientImage
                         src={cat.imageUrl}
                         alt={cat.name}
                         fill

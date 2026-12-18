@@ -23,9 +23,9 @@ export const metadata: Metadata = {
     template: "%s | Nikita Novelty",
   },
   description:
-    "Discover handcrafted saree covers, men's shirt covers, blouse covers, pooja bags, batuas, potli bags, elephant printed bags, designer bags, watch boxes, shoe covers, jewellery boxes, gift boxes, and pouches.",
+    "Discover handcrafted saree covers, men's shirt covers, blouse covers, pooja bags, batuas, potli bags, elephant printed bags, designer bags, watch boxes, jewellery boxes, gift boxes, and pouches.",
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
+    process.env.APP_URL ?? "http://localhost:3000"
   ),
 };
 
