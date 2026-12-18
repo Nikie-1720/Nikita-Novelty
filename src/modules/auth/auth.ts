@@ -18,14 +18,30 @@ const authSecret =
 const authBaseUrl =
   process.env.BETTER_AUTH_URL ??
   process.env.NEXT_PUBLIC_APP_URL ??
-  "http://localhost:3000";
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : "http://localhost:3000");
 
 const trustedOrigins = Array.from(
-  new Set([
-    authBaseUrl,
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-  ])
+  new Set(
+    [
+      authBaseUrl,
+      process.env.NEXT_PUBLIC_APP_URL,
+      "https://www.nikitanovelty.shop",
+      "https://nikitanovelty.shop",
+      process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : undefined,
+      process.env.VERCEL_BRANCH_URL
+        ? `https://${process.env.VERCEL_BRANCH_URL}`
+        : undefined,
+      process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined,
+      "http://localhost:3000",
+      "http://127.0.0.1:3000",
+    ].filter((origin): origin is string => Boolean(origin))
+  )
 );
 
 const useSecureAuthCookies =

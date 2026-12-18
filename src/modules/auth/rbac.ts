@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { RoleCode } from "@prisma/client";
 import { auth } from "./auth";
 import { prisma } from "@/lib/db";
+import { hasDatabaseConfig } from "@/lib/env";
 import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
 import {
   isAdminPanelRole,
@@ -24,54 +25,62 @@ export interface AuthenticatedContext {
  * and the underlying database session has not expired or been revoked.
  */
 export async function getServerSessionContext(): Promise<AuthenticatedContext | null> {
-  const reqHeaders = await headers();
-  const session = await auth.api.getSession({
-    headers: reqHeaders,
-  });
-
-  if (!session?.user) {
+  if (!hasDatabaseConfig()) {
     return null;
   }
 
-  const now = new Date();
-  const [dbUser, dbSession] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        roleCode: true,
-        isActive: true,
-      },
-    }),
-    prisma.session.findUnique({
-      where: { id: session.session.id },
-      select: {
-        id: true,
-        revokedAt: true,
-        expiresAt: true,
-      },
-    }),
-  ]);
+  try {
+    const reqHeaders = await headers();
+    const session = await auth.api.getSession({
+      headers: reqHeaders,
+    });
 
-  if (
-    !dbUser ||
-    !dbUser.isActive ||
-    !dbSession ||
-    dbSession.revokedAt !== null ||
-    dbSession.expiresAt <= now
-  ) {
+    if (!session?.user) {
+      return null;
+    }
+
+    const now = new Date();
+    const [dbUser, dbSession] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          roleCode: true,
+          isActive: true,
+        },
+      }),
+      prisma.session.findUnique({
+        where: { id: session.session.id },
+        select: {
+          id: true,
+          revokedAt: true,
+          expiresAt: true,
+        },
+      }),
+    ]);
+
+    if (
+      !dbUser ||
+      !dbUser.isActive ||
+      !dbSession ||
+      dbSession.revokedAt !== null ||
+      dbSession.expiresAt <= now
+    ) {
+      return null;
+    }
+
+    return {
+      userId: dbUser.id,
+      email: dbUser.email,
+      name: dbUser.name,
+      roleCode: dbUser.roleCode,
+      sessionId: dbSession.id,
+    };
+  } catch {
     return null;
   }
-
-  return {
-    userId: dbUser.id,
-    email: dbUser.email,
-    name: dbUser.name,
-    roleCode: dbUser.roleCode,
-    sessionId: dbSession.id,
-  };
 }
 
 /**

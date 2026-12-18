@@ -26,7 +26,7 @@ export default async function CheckoutPage() {
             We are temporarily unable to load your checkout session. Please try
             refreshing in a moment or return to your shopping bag.
           </p>
-          <div className="mt-6 flex justify-center gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button asChild>
               <Link href="/cart">Return to Bag</Link>
             </Button>

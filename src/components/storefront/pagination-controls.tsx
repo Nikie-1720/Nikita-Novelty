@@ -37,7 +37,7 @@ export function PaginationControls({
   return (
     <nav
       aria-label="Pagination"
-      className="mt-12 flex items-center justify-center gap-2 border-t border-hairline pt-8"
+      className="mt-12 flex flex-wrap items-center justify-center gap-2 border-t border-hairline pt-8"
     >
       <Link
         href={createPageHref(Math.max(1, page - 1))}

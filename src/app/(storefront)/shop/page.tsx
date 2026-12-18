@@ -88,7 +88,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               ? "Try clearing active filters or add active products from the Admin Control Centre."
               : "Configure DATABASE_URL and run migrations to browse live inventory from PostgreSQL."}
           </p>
-          <div className="mt-6 flex justify-center gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button asChild variant="outline">
               <Link href="/shop">Reset Filters</Link>
             </Button>

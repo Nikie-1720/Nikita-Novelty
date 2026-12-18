@@ -46,7 +46,7 @@ export default async function CheckoutSuccessPage({
         <p className="mt-3 text-sm text-ink-secondary">
           Sign in to your account to view your full order history and receipts.
         </p>
-        <div className="mt-6 flex justify-center gap-3">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button asChild>
             <Link href="/account/orders">My Orders</Link>
           </Button>
