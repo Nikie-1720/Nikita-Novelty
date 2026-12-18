@@ -1,0 +1,109 @@
+import type { RoleCode } from "@prisma/client";
+
+export const PERMISSIONS = {
+  ANALYTICS_READ: "analytics:read",
+  PRODUCTS_READ: "products:read",
+  PRODUCTS_WRITE: "products:write",
+  CATEGORIES_WRITE: "categories:write",
+  MEDIA_WRITE: "media:write",
+  INVENTORY_READ: "inventory:read",
+  INVENTORY_ADJUST: "inventory:adjust",
+  ORDERS_READ: "orders:read",
+  ORDERS_FULFIL: "orders:fulfil",
+  ORDERS_REFUND: "orders:refund",
+  PAYMENTS_READ: "payments:read",
+  CUSTOMERS_READ: "customers:read",
+  COUPONS_WRITE: "coupons:write",
+  CONTENT_WRITE: "content:write",
+  SUPPORT_READ: "support:read",
+  SETTINGS_WRITE: "settings:write",
+  USERS_MANAGE: "users:manage",
+  AUDIT_READ: "audit:read",
+} as const;
+
+export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
+
+export const ALL_PERMISSIONS: PermissionCode[] = Object.values(PERMISSIONS);
+
+export const DEFAULT_ROLE_PERMISSIONS: Record<RoleCode, PermissionCode[]> = {
+  SUPER_ADMIN: ALL_PERMISSIONS,
+  ADMIN: [
+    PERMISSIONS.ANALYTICS_READ,
+    PERMISSIONS.PRODUCTS_READ,
+    PERMISSIONS.PRODUCTS_WRITE,
+    PERMISSIONS.CATEGORIES_WRITE,
+    PERMISSIONS.MEDIA_WRITE,
+    PERMISSIONS.INVENTORY_READ,
+    PERMISSIONS.INVENTORY_ADJUST,
+    PERMISSIONS.ORDERS_READ,
+    PERMISSIONS.ORDERS_FULFIL,
+    PERMISSIONS.ORDERS_REFUND,
+    PERMISSIONS.PAYMENTS_READ,
+    PERMISSIONS.CUSTOMERS_READ,
+    PERMISSIONS.COUPONS_WRITE,
+    PERMISSIONS.CONTENT_WRITE,
+    PERMISSIONS.SUPPORT_READ,
+  ],
+  MANAGER: [
+    PERMISSIONS.ANALYTICS_READ,
+    PERMISSIONS.PRODUCTS_READ,
+    PERMISSIONS.PRODUCTS_WRITE,
+    PERMISSIONS.CATEGORIES_WRITE,
+    PERMISSIONS.MEDIA_WRITE,
+    PERMISSIONS.INVENTORY_READ,
+    PERMISSIONS.INVENTORY_ADJUST,
+    PERMISSIONS.ORDERS_READ,
+    PERMISSIONS.ORDERS_FULFIL,
+    PERMISSIONS.ORDERS_REFUND,
+    PERMISSIONS.PAYMENTS_READ,
+    PERMISSIONS.CUSTOMERS_READ,
+    PERMISSIONS.COUPONS_WRITE,
+    PERMISSIONS.CONTENT_WRITE,
+    PERMISSIONS.SUPPORT_READ,
+  ],
+  STAFF: [
+    PERMISSIONS.ANALYTICS_READ,
+    PERMISSIONS.PRODUCTS_READ,
+    PERMISSIONS.INVENTORY_READ,
+    PERMISSIONS.INVENTORY_ADJUST,
+    PERMISSIONS.ORDERS_READ,
+    PERMISSIONS.ORDERS_FULFIL,
+    PERMISSIONS.SUPPORT_READ,
+  ],
+  SALESPERSON: [
+    PERMISSIONS.ANALYTICS_READ,
+    PERMISSIONS.PRODUCTS_READ,
+    PERMISSIONS.INVENTORY_READ,
+    PERMISSIONS.INVENTORY_ADJUST,
+    PERMISSIONS.ORDERS_READ,
+    PERMISSIONS.ORDERS_FULFIL,
+    PERMISSIONS.CUSTOMERS_READ,
+    PERMISSIONS.SUPPORT_READ,
+  ],
+  CUSTOMER: [],
+};
+
+export const ADMIN_PANEL_ROLES: readonly RoleCode[] = [
+  "SUPER_ADMIN",
+  "ADMIN",
+  "MANAGER",
+  "STAFF",
+  "SALESPERSON",
+];
+
+/**
+ * Checks whether a role is authorized to enter the Admin Control Centre.
+ */
+export function isAdminPanelRole(role: RoleCode): boolean {
+  return ADMIN_PANEL_ROLES.includes(role);
+}
+
+/**
+ * Checks if a role has a specific permission using the canonical permission matrix.
+ */
+export function roleHasPermission(
+  role: RoleCode,
+  permission: PermissionCode
+): boolean {
+  return DEFAULT_ROLE_PERMISSIONS[role]?.includes(permission) ?? false;
+}

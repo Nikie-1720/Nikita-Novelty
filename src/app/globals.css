@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+:root {
+  /* Surfaces */
+  --bg-canvas: #ffffff;
+  --bg-alabaster: #faf9f6;
+  --bg-silk: #f3f1ec;
+  --bg-obsidian: #111111;
+
+  /* Typography */
+  --text-primary: #111111;
+  --text-secondary: #525252;
+  --text-muted: #737373;
+  --text-on-dark: #ffffff;
+
+  /* Accents & Borders */
+  --accent-champagne: #9e7f47;
+  --accent-champagne-soft: #f5efe4;
+  --border-hairline: #e5e2dc;
+  --border-strong: #111111;
+
+  /* Semantic Status */
+  --status-success: #1e6b43;
+  --status-warning: #9a6700;
+  --status-danger: #b42318;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-alabaster: var(--bg-alabaster);
+  --color-silk: var(--bg-silk);
+  --color-obsidian: var(--bg-obsidian);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-champagne: var(--accent-champagne);
+  --color-champagne-soft: var(--accent-champagne-soft);
+  --color-hairline: var(--border-hairline);
+  --color-success: var(--status-success);
+  --color-warning: var(--status-warning);
+  --color-danger: var(--status-danger);
+
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Tabular numerals for INR currency, quantities, and financial tables */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial serif heading utility */
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+/* Luxury Atelier Geometric Lattice & Warm Champagne Aura (subtle, high-contrast safe) */
+.bg-atelier-lattice {
+  background-color: var(--bg-alabaster);
+  background-image:
+    radial-gradient(
+      circle at 80% 20%,
+      rgba(158, 127, 71, 0.09) 0%,
+      rgba(158, 127, 71, 0.03) 38%,
+      transparent 70%
+    ),
+    radial-gradient(
+      circle at 12% 85%,
+      rgba(158, 127, 71, 0.06) 0%,
+      transparent 55%
+    ),
+    linear-gradient(
+      to right,
+      rgba(158, 127, 71, 0.045) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(158, 127, 71, 0.045) 1px,
+      transparent 1px
+    );
+  background-size:
+    100% 100%,
+    100% 100%,
+    64px 64px,
+    64px 64px;
+}
+
+.bg-silk-shimmer {
+  background-color: var(--bg-silk);
+  background-image: radial-gradient(
+    ellipse at 50% 0%,
+    rgba(158, 127, 71, 0.08) 0%,
+    transparent 65%
+  );
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee-container:hover .animate-marquee,
+.marquee-container:focus-within .animate-marquee {
+  animation-play-state: paused;
+}
+
+/* Accessible focus indicator */
+:focus-visible {
+  outline: 2px solid var(--accent-champagne);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
